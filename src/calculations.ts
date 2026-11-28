@@ -21,7 +21,7 @@ const TRINNSKATT_TABELL = [
     },
 ];
 
-export default function calculateTax(inntekt: number, fradrag: number) {
+function calculateTotal(inntekt: number, fradrag: number) {
     let personfradrag = 114540;
     let minstefradrag = Math.min(inntekt * 0.46, 95700);
     let alminneligInntekt = Math.max(0, inntekt - minstefradrag - fradrag);
@@ -44,9 +44,17 @@ export default function calculateTax(inntekt: number, fradrag: number) {
 
     let totalSkatt = skattAlminneligInntekt + trygdeavgift + trinnskatt;
     let effektivSkattesats = totalSkatt / inntekt;
-    let marginalSkattesats = ((22 + 7.6) + (sats * 100)) / 100;
+    let bruttoInntekt = inntekt - totalSkatt;
 
-    const CALCULATED = { personfradrag, minstefradrag, alminneligInntekt, skattegrunnlag, skattAlminneligInntekt, trygdeavgift, trinnskatt, totalSkatt, effektivSkattesats, marginalSkattesats, fradrag };
+    const CALCULATED = { personfradrag, minstefradrag, alminneligInntekt, skattegrunnlag, skattAlminneligInntekt, trygdeavgift, trinnskatt, totalSkatt, effektivSkattesats, fradrag, bruttoInntekt };
 
     return CALCULATED;
 };
+
+export default function calculateTax(inntekt: number, fradrag: number) {
+    const result = calculateTotal(inntekt, fradrag);
+    const plus = calculateTotal(inntekt + 100, fradrag);
+    const marginal = (plus.totalSkatt - result.totalSkatt) / 100;
+
+    return {...result, marginalSkattesats: marginal};
+}
