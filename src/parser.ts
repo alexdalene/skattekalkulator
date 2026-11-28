@@ -69,10 +69,8 @@ export default function parseArgs(args: string[]) {
                     type: CLI_ARGUMENTS[i] == "--inntekt" ? "income" : "deduction" // not a dynamic or scalable solution, should be fixed
                 };
         
-                if (Number.isNaN(obj.value) || obj.value <= 0) {
-                    pointError(`Kun tall og verdier høyere enn 0: --${obj.flag} ${CLI_ARGUMENTS[i + 1]}`, CLI_ARGUMENTS[i + 1]);
-                } else if (obj.type === "income" && (obj.value < 226100 || obj.value > 10000000)) {
-                    pointError(`Kun verdier mellom 226 100 - 100 000 000 er tillat: --${obj.flag} ${CLI_ARGUMENTS[i + 1]}`, CLI_ARGUMENTS[i + 1]);
+                if ((Number.isNaN(obj.value) || obj.value <= 0) || (obj.type === "income" && (obj.value < 226100 || obj.value > 10000000))) {
+                    pointError(`Kun tall i verdier mellom 226 100 - 100 000 000 er tillat: --${obj.flag} ${CLI_ARGUMENTS[i + 1]}`, CLI_ARGUMENTS[i + 1]);
                 }
 
                 structuredInputs.push(obj);
