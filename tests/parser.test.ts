@@ -6,10 +6,10 @@ describe("parseArgs", () => {
         test("required flag and value", () => {
             const commands = [
                 "--inntekt",
-                "100000"
+                "300000"
             ]
             
-            const expected = { inntekt: 100000, fradrag: 0 }
+            const expected = { inntekt: 300000, fradrag: 0 }
             const data = parseArgs(commands);
 
             expect(data).toEqual(expected);
@@ -18,14 +18,14 @@ describe("parseArgs", () => {
         test("+ optional flag and value", () => {
             const commands = [
                 "--inntekt",
-                "100000",
+                "300000",
                 "--renter",
                 "50000",
                 "--reisefradrag",
                 "3000"
             ]
 
-            const expected = { inntekt: 100000, fradrag: 53000 }
+            const expected = { inntekt: 300000, fradrag: 53000 }
             const data = parseArgs(commands);
 
             expect(data).toEqual(expected);
@@ -45,7 +45,7 @@ describe("parseArgs", () => {
         test("a flag is not in the data structure", () => {
             const commands = [
                 "--inntekt",
-                "100000",
+                "300000",
                 "--renterr",
                 "50000"
             ];
@@ -59,7 +59,7 @@ describe("parseArgs", () => {
                 "-50000"
             ];
 
-            expect(() => parseArgs(commands)).toThrow("tall");
+            expect(() => parseArgs(commands)).toThrow("mellom");
         });
 
         test("the value of a flag is NaN", () => {
@@ -68,7 +68,7 @@ describe("parseArgs", () => {
                 "abc"
             ];
 
-            expect(() => parseArgs(commands)).toThrow("tall");
+            expect(() => parseArgs(commands)).toThrow("mellom");
         });
 
         test("no arguments are provided", () => {
@@ -78,7 +78,7 @@ describe("parseArgs", () => {
         test("the last flag has no value", () => {
             const commands = [
                 "--inntekt",
-                "100000",
+                "300000",
                 "--renter"
             ];
 
@@ -92,13 +92,13 @@ describe("parseArgs", () => {
                 "50000"
             ];
 
-            expect(() => parseArgs(commands)).toThrow("tall");
+            expect(() => parseArgs(commands)).toThrow("mellom");
         });
 
         test("there's two values after each other and no flag", () => {
             const commands = [
                 "--inntekt",
-                "100000",
+                "300000",
                 "50000"
             ];
 
