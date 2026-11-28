@@ -93,6 +93,13 @@ let layout: Layout[] = [
             type: "percent",
             group: 4,
             order: 2
+        },
+        {
+            key: "bruttoInntekt",
+            label: "Bruttoinntekt",
+            type: "currency",
+            group: 1,
+            order: 0
         }
     ];
 
