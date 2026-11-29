@@ -1,5 +1,3 @@
-import { pointError } from "./functions.js";
-
 interface Layout {
     key: string,
     label: string,
