@@ -3,12 +3,12 @@ import calculateTax from "./calculations.js";
 import formatNumbers from "./format.js";
 
 try {
-    const ALTERED_ARRAY = process.argv.toSpliced(0, 2);
-    let { inntekt, fradrag } = parseArgs(ALTERED_ARRAY);
-    const CALCULATED = calculateTax(inntekt, fradrag);
-    const TABLE = formatNumbers(CALCULATED);
+    const alteredArr = process.argv.toSpliced(0, 2);
+    let { inntekt, fradrag } = parseArgs(alteredArr);
+    const calculatedTaxes = calculateTax(inntekt, fradrag);
+    const table = formatNumbers(calculatedTaxes);
     
-    TABLE.forEach((t) => console.log(t));
+    table.forEach((t) => console.log(t));
 
     process.exit(0);
 } catch (e) {
