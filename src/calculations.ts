@@ -30,13 +30,8 @@ function calculateTotal(inntekt: number, fradrag: number) {
     let trygdeavgift = inntekt <= 99650 ? 0 : Math.min(inntekt * 0.076, (inntekt - 99650) * 0.25);
 
     let trinnskatt = 0;
-    let sats = 0;
 
     for (let i = 0; i < TRINNSKATT_TABELL.length; i++) {
-        if (inntekt > TRINNSKATT_TABELL[i].innslagspunkt) {
-            sats = TRINNSKATT_TABELL[i].sats;
-        };
-
         let ovreGrense = i < (TRINNSKATT_TABELL.length - 1) ? TRINNSKATT_TABELL[i + 1].innslagspunkt : Infinity;
         let delbelop = Math.max(0, Math.min(inntekt, ovreGrense) - TRINNSKATT_TABELL[i].innslagspunkt);
         trinnskatt += delbelop * TRINNSKATT_TABELL[i].sats;

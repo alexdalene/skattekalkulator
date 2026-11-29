@@ -9,8 +9,6 @@ try {
     const table = formatNumbers(calculatedTaxes);
     
     table.forEach((t) => console.log(t));
-
-    process.exit(0);
 } catch (e) {
     if (e instanceof Error) {
         console.error(e.message);
