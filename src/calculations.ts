@@ -39,9 +39,8 @@ function calculateTotal(inntekt: number, fradrag: number) {
 
     let totalSkatt = skattAlminneligInntekt + trygdeavgift + trinnskatt;
     let effektivSkattesats = totalSkatt / inntekt;
-    let bruttoInntekt = inntekt - totalSkatt;
 
-    const CALCULATED = { personfradrag, minstefradrag, alminneligInntekt, skattegrunnlag, skattAlminneligInntekt, trygdeavgift, trinnskatt, totalSkatt, effektivSkattesats, fradrag, bruttoInntekt };
+    const CALCULATED = { personfradrag, minstefradrag, alminneligInntekt, skattegrunnlag, skattAlminneligInntekt, trygdeavgift, trinnskatt, totalSkatt, effektivSkattesats, fradrag, inntekt };
 
     return CALCULATED;
 };

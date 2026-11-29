@@ -91,7 +91,7 @@ let layout: Layout[] = [
             order: 2
         },
         {
-            key: "bruttoInntekt",
+            key: "inntekt",
             label: "Bruttoinntekt",
             type: "currency",
             group: 1,
