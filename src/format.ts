@@ -3,13 +3,11 @@ import { pointError } from "./functions.js";
 interface Layout {
     key: string,
     label: string,
-    amount?: number | string,
     type: Intl.NumberFormatOptions["style"]
     group: 1 | 2 | 3 | 4
     order: number,
     action?: "deduct" | "sum"
-    output?: string,
-}
+};
 
 let layout: Layout[] = [
         {
@@ -93,52 +91,75 @@ let layout: Layout[] = [
             type: "percent",
             group: 4,
             order: 2
+        },
+        {
+            key: "bruttoInntekt",
+            label: "Bruttoinntekt",
+            type: "currency",
+            group: 1,
+            order: 0
         }
     ];
 
 export default function formatNumbers(data: {[x: string]: number}) {
-    let format = (value: Layout) => Intl.NumberFormat("nb-NO", { style: value.type, currency: "NOK", minimumFractionDigits: 2 }).format(Number(value.amount));
+    const MIN_GAP = 5;
+    const AMOUNT_OF_GROUPS = Math.max(...layout.map((l) => l.group));
 
-    layout.forEach((value) => {
-        value.amount = data[value.key];
-        value.amount = format(value);
-        let gap = "";
+    let format = (style: Layout["type"], amount: number) => Intl.NumberFormat("nb-NO", { style, currency: "NOK", minimumFractionDigits: 2 }).format(amount);
+    
+    function getPrefix(l: Layout) {
+        if (l.action === "deduct") return "- ";
+        else if (l.action === "sum") return "= ";
+        else return "";
+    };
+    
+    const rows = layout.map((l) => ({
+        ...l,
+        prefix: getPrefix(l),
+        amount: format(l.type, data[l.key]),
+    }));
 
-        if (value?.action === "deduct") {
-            gap = "".padEnd(50 - value.amount.length - value.label.length - 2);
-            value.output = "- " + value.label + gap + value.amount;
-        } else if (value?.action === "sum") {
-            gap = "".padEnd(50 - value.amount.length - value.label.length - 2);
-            value.output = "= " + value.label + gap + value.amount;
-        } else {
-            gap = "".padEnd(50 - value.amount.length - value.label.length);
-            value.output = value.label + gap + value.amount;
-        }
+    const tableWidth =
+        Math.max(...rows.map((r) => r.prefix.length + r.label.length + r.amount.length)) + MIN_GAP;
+
+    const fullLayout = rows.map((r) => {
+        const left = r.prefix + r.label;
+        const output = left.padEnd(tableWidth - r.amount.length) + r.amount;
+        return { ...r, output };
     });
-
-    const GROUP_1 = layout.filter((a) => a.group === 1);
-    const GROUP_2 = layout.filter((a) => a.group === 2);
-    const GROUP_3 = layout.filter((a) => a.group === 3);
-    const GROUP_4 = layout.filter((a) => a.group === 4);
-
-    const GROUPS = [GROUP_1, GROUP_2, GROUP_3, GROUP_4];
 
     let table: string[] = [];
 
-    GROUPS.forEach((group, i) => {
-        group.sort((a, b) => a.order - b.order);
-        group.forEach((g) => {
-            if (!g.output) pointError(`Gruppe ${g.key} mangler output felt`, g.key);
-            table.push(g.output)
-        });
+    function sortLayout(a: Layout, b: Layout): number {
+        if (a.group < b.group) {
+            return -1;
+        } else if (a.group > b.group) {
+            return 1;
+        } else {
+            if (a.order < b.order) {
+                return -1;
+            } else if (a.order > b.order) {
+                return 1;
+            }
+        }
+        
+        return 0;
+    };
 
-        if (i === 2) {
-            let divider = "-".repeat(50);
+    const sortedLayout = fullLayout.toSorted(sortLayout);
+
+    for (let i = 1; i <= AMOUNT_OF_GROUPS; i++) {
+        const group = sortedLayout.filter((l) => l.group === i);
+
+        group.forEach((g) => table.push(g.output));
+
+        if (i + 1 === AMOUNT_OF_GROUPS) {
+            let divider = "-".repeat(tableWidth);
             table.push(divider);
         } else {
             table.push("");
-        }
-    });
+        };
+    };
 
     return table;
 };

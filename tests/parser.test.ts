@@ -59,7 +59,7 @@ describe("parseArgs", () => {
                 "-50000"
             ];
 
-            expect(() => parseArgs(commands)).toThrow("mellom");
+            expect(() => parseArgs(commands)).toThrow("tall");
         });
 
         test("the value of a flag is NaN", () => {
@@ -68,7 +68,7 @@ describe("parseArgs", () => {
                 "abc"
             ];
 
-            expect(() => parseArgs(commands)).toThrow("mellom");
+            expect(() => parseArgs(commands)).toThrow("tall");
         });
 
         test("no arguments are provided", () => {
@@ -92,7 +92,7 @@ describe("parseArgs", () => {
                 "50000"
             ];
 
-            expect(() => parseArgs(commands)).toThrow("mellom");
+            expect(() => parseArgs(commands)).toThrow("tall");
         });
 
         test("there's two values after each other and no flag", () => {
