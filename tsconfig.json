@@ -4,7 +4,8 @@
       "target": "esnext",
       "types": ["node"],
       "strict": true,
-      "noEmit": true
+      "noEmit": true,
+      "noUnusedLocals": true
     },
     "include": ["src", "tests"],
 }
