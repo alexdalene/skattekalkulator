@@ -77,7 +77,7 @@ docker build -t skattekalkulator .
 ```
 
 ```sh
-docker run -rm skattekalkulator --inntekt <amount> [--renter <amount>] [--reisefradrag <amount>]
+docker run --rm skattekalkulator --inntekt <amount> [--renter <amount>] [--reisefradrag <amount>]
 ```
 
 ## Error handling examples
