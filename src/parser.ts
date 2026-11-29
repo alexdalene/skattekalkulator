@@ -1,5 +1,3 @@
-import { pointError } from "./functions.js";
-
 interface AllowedFlag {
     name: string;
     required: boolean;
@@ -22,6 +20,17 @@ const ALLOWED_FLAGS: AllowedFlag[] = [
 ];
 
 const REQUIRED_FLAGS = ALLOWED_FLAGS.filter((flag) => flag.required);
+
+// Point to a specific word in a string
+function pointError(msg: string, word: string): never {
+    const IDX = msg.lastIndexOf(word);
+
+    let point = "^".repeat(word.length);
+        
+    let paddedText = point.padStart(IDX + word.length, " ");
+
+    throw new Error((msg + "\n") + paddedText);
+};
 
 export default function parseArgs(args: string[]) {
     const CLI_ARGUMENTS = args;
