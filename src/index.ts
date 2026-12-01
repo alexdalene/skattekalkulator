@@ -4,7 +4,7 @@ import formatNumbers from "./format.js";
 
 try {
     const alteredArr = process.argv.toSpliced(0, 2);
-    let { inntekt, fradrag } = parseArgs(alteredArr);
+    const { inntekt, fradrag } = parseArgs(alteredArr);
     const calculatedTaxes = calculateTax(inntekt, fradrag);
     const table = formatNumbers(calculatedTaxes);
     

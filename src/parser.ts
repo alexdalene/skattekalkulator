@@ -5,7 +5,7 @@ interface AllowedFlag {
 };
 
 // Store the flags in a data structure for better control
-const allowedFlags: AllowedFlag[] = [
+const ALLOWED_FLAGS: AllowedFlag[] = [
     {
         name: '--inntekt',
         required: true,
@@ -23,7 +23,7 @@ const allowedFlags: AllowedFlag[] = [
     },
 ];
 
-const requiredFlags = allowedFlags.filter((flag) => flag.required);
+const requiredFlags = ALLOWED_FLAGS.filter((flag) => flag.required);
 
 // Point to a specific word in a string
 function pointError(msg: string, word: string): never {
@@ -31,20 +31,19 @@ function pointError(msg: string, word: string): never {
 
     let point = "^".repeat(word.length);
         
-    let paddedText = point.padStart(IDX + word.length, " ");
+    const paddedText = point.padStart(IDX + word.length, " ");
 
     throw new Error((msg + "\n") + paddedText);
 };
 
 export default function parseArgs(args: string[]) {
-    const CLI_ARGUMENTS = args;
-    const N = CLI_ARGUMENTS.length;
+    const cliArguments = args;
 
     // Make the error message dynamic
     let errorMsg: string;
     let result: string[] = [];
 
-    allowedFlags.forEach((f) => {
+    ALLOWED_FLAGS.forEach((f) => {
         if (requiredFlags.includes(f)) {
             result.push("Bruk: " + f.name);
             result.push(" <beløp> ")
@@ -57,45 +56,39 @@ export default function parseArgs(args: string[]) {
     errorMsg = result.join("");
 
     // Could use filter to find ALL flags that are missing, but opted not to
-    const missingFlag = requiredFlags.find((flag) => !CLI_ARGUMENTS.includes(flag.name));
+    const missingFlag = requiredFlags.find((flag) => !cliArguments.includes(flag.name));
 
     if (missingFlag) {
         pointError(`Mangler flagg: ${missingFlag.name}`, missingFlag.name);
     };
 
-    interface StructuredInput {
-        flag: string;
-        value: number;
-        type: AllowedFlag["type"];
-    } 
+    let structuredInputs: { flag: string, value: number, type: AllowedFlag["type"] }[] = [];
 
-    let structuredInputs: StructuredInput[] = [];
-
-    for (let i = 0; i < N; i++) {
-        if (CLI_ARGUMENTS[i].startsWith("--") && CLI_ARGUMENTS[i + 1]) {
-            const foundFlag = allowedFlags.find((f) => f.name === CLI_ARGUMENTS[i]);
+    for (let i = 0; i < cliArguments.length; i++) {
+        if (cliArguments[i].startsWith("--") && cliArguments[i + 1]) {
+            const foundFlag = ALLOWED_FLAGS.find((f) => f.name === cliArguments[i]);
 
             if (foundFlag) {
-                let obj = {
+                const obj = {
                     flag: foundFlag.name.slice(2),
-                    value: Number(CLI_ARGUMENTS[i + 1]),
+                    value: Number(cliArguments[i + 1]),
                     type: foundFlag.type
                 };
         
                 if (Number.isNaN(obj.value) || obj.value <= 0) {
-                    pointError(`Kun tall og verdier høyere enn 0 er tillat: --${obj.flag} ${CLI_ARGUMENTS[i + 1]}`, CLI_ARGUMENTS[i + 1]);
+                    pointError(`Kun tall og verdier høyere enn 0 er tillat: --${obj.flag} ${cliArguments[i + 1]}`, cliArguments[i + 1]);
                 }
 
                 structuredInputs.push(obj);
             } else {
-                pointError(`Ukjent argument: ${CLI_ARGUMENTS[i]}`, CLI_ARGUMENTS[i]);
+                pointError(`Ukjent argument: ${cliArguments[i]}`, cliArguments[i]);
             }
         } else {
             throw new Error(errorMsg);
         }
 
-        if (CLI_ARGUMENTS.includes(CLI_ARGUMENTS[i], i + 1)) {
-            pointError(`Duplikat flagg: ${CLI_ARGUMENTS[i]}`, CLI_ARGUMENTS[i]);
+        if (cliArguments.includes(cliArguments[i], i + 1)) {
+            pointError(`Duplikat flagg: ${cliArguments[i]}`, cliArguments[i]);
         }
 
         i++;
