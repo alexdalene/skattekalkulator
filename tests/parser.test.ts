@@ -104,5 +104,16 @@ describe("parseArgs", () => {
 
             expect(() => parseArgs(commands)).toThrow("Bruk");
         });
+
+        test("duplicate flags are provided", () => {
+            const commands = [
+                "--inntekt",
+                "300000",
+                "--inntekt",
+                "100000"
+            ];
+
+            expect(() => parseArgs(commands)).toThrow("Duplikat");
+        });
     })
 });
