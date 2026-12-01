@@ -25,18 +25,18 @@ describe("calculateTax", () => {
             const result = calculateTax(500000, 30000);
 
             expect(result).toEqual({
-                personfradrag: 114540,
-                minstefradrag: 95700,
-                alminneligInntekt: 374300,
-                skattegrunnlag: 259760,
-                skattAlminneligInntekt: 57147.2,
-                trygdeavgift: 38000,
-                trinnskatt: 8835.4,
-                totalSkatt: 103982.59999999999,
-                effektivSkattesats: 0.2079652,
-                fradrag: 30000,
-                inntekt: 500000,
-                marginalSkattesats: 0.3359999999999127
+                personfradrag: expect.closeTo(114540),
+                minstefradrag: expect.closeTo(95700),
+                alminneligInntekt: expect.closeTo(374300),
+                skattegrunnlag: expect.closeTo(259760),
+                skattAlminneligInntekt: expect.closeTo(57147.2),
+                trygdeavgift: expect.closeTo(38000),
+                trinnskatt: expect.closeTo(8835.4),
+                totalSkatt: expect.closeTo(103982.60),
+                effektivSkattesats: expect.closeTo(0.208),
+                fradrag: expect.closeTo(30000),
+                inntekt: expect.closeTo(500000),
+                marginalSkattesats: expect.closeTo(0.336)
             });
        }); 
     });

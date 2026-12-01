@@ -7,9 +7,9 @@ describe("parseArgs", () => {
             const commands = [
                 "--inntekt",
                 "300000"
-            ]
+            ];
             
-            const expected = { inntekt: 300000, fradrag: 0 }
+            const expected = { inntekt: 300000, fradrag: 0 };
             const data = parseArgs(commands);
 
             expect(data).toEqual(expected);
@@ -23,9 +23,25 @@ describe("parseArgs", () => {
                 "50000",
                 "--reisefradrag",
                 "3000"
-            ]
+            ];
 
-            const expected = { inntekt: 300000, fradrag: 53000 }
+            const expected = { inntekt: 300000, fradrag: 53000 };
+            const data = parseArgs(commands);
+
+            expect(data).toEqual(expected);
+        });
+
+        test("random order of flags", () => {
+            const commands = [
+                "--renter",
+                "50000",
+                "--reisefradrag",
+                "3000",
+                "--inntekt",
+                "100000"
+            ];
+
+            const expected = { inntekt: 100000, fradrag: 53000 };
             const data = parseArgs(commands);
 
             expect(data).toEqual(expected);
