@@ -1,25 +1,29 @@
 interface AllowedFlag {
     name: string;
     required: boolean;
+    type: "income" | "deduction";
 };
 
 // Store the flags in a data structure for better control
-const ALLOWED_FLAGS: AllowedFlag[] = [
+const allowedFlags: AllowedFlag[] = [
     {
         name: '--inntekt',
         required: true,
+        type: "income"
     },
     {
         name: '--renter',
         required: false,
+        type: "deduction"
     },
     {
         name: '--reisefradrag',
         required: false,
+        type: "deduction"
     },
 ];
 
-const REQUIRED_FLAGS = ALLOWED_FLAGS.filter((flag) => flag.required);
+const requiredFlags = allowedFlags.filter((flag) => flag.required);
 
 // Point to a specific word in a string
 function pointError(msg: string, word: string): never {
@@ -40,8 +44,8 @@ export default function parseArgs(args: string[]) {
     let errorMsg: string;
     let result: string[] = [];
 
-    ALLOWED_FLAGS.forEach((f) => {
-        if (REQUIRED_FLAGS.includes(f)) {
+    allowedFlags.forEach((f) => {
+        if (requiredFlags.includes(f)) {
             result.push("Bruk: " + f.name);
             result.push(" <beløp> ")
         } else {
@@ -53,29 +57,29 @@ export default function parseArgs(args: string[]) {
     errorMsg = result.join("");
 
     // Could use filter to find ALL flags that are missing, but opted not to
-    const MISSING_FLAG = REQUIRED_FLAGS.find((flag) => !CLI_ARGUMENTS.includes(flag.name));
+    const missingFlag = requiredFlags.find((flag) => !CLI_ARGUMENTS.includes(flag.name));
 
-    if (MISSING_FLAG) {
-        pointError(`Mangler flagg: ${MISSING_FLAG.name}`, MISSING_FLAG.name);
+    if (missingFlag) {
+        pointError(`Mangler flagg: ${missingFlag.name}`, missingFlag.name);
     };
 
     interface StructuredInput {
         flag: string;
         value: number;
-        type: string;
+        type: AllowedFlag["type"];
     } 
 
     let structuredInputs: StructuredInput[] = [];
 
     for (let i = 0; i < N; i++) {
-        // If it starts with "--" i.e "--inntekt" AND that the value of next index is true i.e "--inntekt 100000"
         if (CLI_ARGUMENTS[i].startsWith("--") && CLI_ARGUMENTS[i + 1]) {
-            // If a flag in ALLOWED_FLAGS is equal to the i of CLI_ARGUMENTS
-            if (ALLOWED_FLAGS.find((flag) => flag.name == CLI_ARGUMENTS[i])) {
+            const foundFlag = allowedFlags.find((f) => f.name === CLI_ARGUMENTS[i]);
+
+            if (foundFlag) {
                 let obj = {
-                    flag: CLI_ARGUMENTS[i].slice(2),
+                    flag: foundFlag.name.slice(2),
                     value: Number(CLI_ARGUMENTS[i + 1]),
-                    type: CLI_ARGUMENTS[i] == "--inntekt" ? "income" : "deduction" // not a dynamic or scalable solution, should be fixed
+                    type: foundFlag.type
                 };
         
                 if (Number.isNaN(obj.value) || obj.value <= 0) {
@@ -90,6 +94,10 @@ export default function parseArgs(args: string[]) {
             throw new Error(errorMsg);
         }
 
+        if (CLI_ARGUMENTS.includes(CLI_ARGUMENTS[i], i + 1)) {
+            pointError(`Duplikat flagg: ${CLI_ARGUMENTS[i]}`, CLI_ARGUMENTS[i]);
+        }
+
         i++;
     };
 
@@ -97,7 +105,7 @@ export default function parseArgs(args: string[]) {
     let fradrag = 0;
 
     structuredInputs.forEach((input) => {
-        if (input.type == "income") inntekt += input.value;
+        if (input.type === "income") inntekt += input.value;
         else fradrag += input.value;
     });
 
