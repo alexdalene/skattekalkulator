@@ -1,5 +1,7 @@
+import type { Calculated } from "./calculations.js"
+
 interface Layout {
-    key: string,
+    key: keyof Calculated,
     label: string,
     type: Intl.NumberFormatOptions["style"]
     group: 1 | 2 | 3 | 4
@@ -7,7 +9,7 @@ interface Layout {
     action?: "deduct" | "sum"
 };
 
-let layout: Layout[] = [
+const layout: Layout[] = [
         {
             key: "personfradrag",
             label: "Personfradrag",
@@ -99,7 +101,7 @@ let layout: Layout[] = [
         }
     ];
 
-export default function formatNumbers(data: {[x: string]: number}) {
+export default function formatNumbers(data: Calculated) {
     const MIN_GAP = 5;
     const lastGroup = Math.max(...layout.map((l) => l.group));
 

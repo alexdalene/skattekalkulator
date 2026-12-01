@@ -52,3 +52,5 @@ export default function calculateTax(inntekt: number, fradrag: number) {
 
     return {...result, marginalSkattesats: marginal};
 }
+
+export type Calculated = ReturnType<typeof calculateTax>;
