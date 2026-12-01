@@ -4,12 +4,12 @@ interface Layout {
     key: keyof Calculated,
     label: string,
     type: Intl.NumberFormatOptions["style"]
-    group: 1 | 2 | 3 | 4
+    group: number,
     order: number,
     action?: "deduct" | "sum"
 };
 
-const layout: Layout[] = [
+const LAYOUT: Layout[] = [
         {
             key: "personfradrag",
             label: "Personfradrag",
@@ -103,9 +103,9 @@ const layout: Layout[] = [
 
 export default function formatNumbers(data: Calculated) {
     const MIN_GAP = 5;
-    const lastGroup = Math.max(...layout.map((l) => l.group));
+    const lastGroup = Math.max(...LAYOUT.map((l) => l.group));
 
-    let format = (style: Layout["type"], amount: number) => Intl.NumberFormat("nb-NO", { style, currency: "NOK", minimumFractionDigits: 2 }).format(amount);
+    const format = (style: Layout["type"], amount: number) => Intl.NumberFormat("nb-NO", { style, currency: "NOK", minimumFractionDigits: 2 }).format(amount);
     
     function getPrefix(l: Layout) {
         if (l.action === "deduct") return "- ";
@@ -113,7 +113,7 @@ export default function formatNumbers(data: Calculated) {
         else return "";
     };
     
-    const rows = layout.map((l) => ({
+    const rows = LAYOUT.map((l) => ({
         ...l,
         prefix: getPrefix(l),
         amount: format(l.type, data[l.key]),
