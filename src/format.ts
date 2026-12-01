@@ -101,7 +101,7 @@ let layout: Layout[] = [
 
 export default function formatNumbers(data: {[x: string]: number}) {
     const MIN_GAP = 5;
-    const AMOUNT_OF_GROUPS = Math.max(...layout.map((l) => l.group));
+    const lastGroup = Math.max(...layout.map((l) => l.group));
 
     let format = (style: Layout["type"], amount: number) => Intl.NumberFormat("nb-NO", { style, currency: "NOK", minimumFractionDigits: 2 }).format(amount);
     
@@ -146,17 +146,16 @@ export default function formatNumbers(data: {[x: string]: number}) {
 
     const sortedLayout = fullLayout.toSorted(sortLayout);
 
-    for (let i = 1; i <= AMOUNT_OF_GROUPS; i++) {
-        const group = sortedLayout.filter((l) => l.group === i);
-
-        group.forEach((g) => table.push(g.output));
-
-        if (i + 1 === AMOUNT_OF_GROUPS) {
-            let divider = "-".repeat(tableWidth);
-            table.push(divider);
-        } else {
-            table.push("");
+    for (let i = 0; i < sortedLayout.length; i++) {
+        if (i > 0 && sortedLayout[i].group !== sortedLayout[i - 1].group) {
+            if (sortedLayout[i].group === lastGroup) {
+                table.push("-".repeat(tableWidth)); // pushing the divider before the last group on purpose
+            } else {
+                table.push("");
+            };
         };
+        
+        table.push(sortedLayout[i].output);
     };
 
     return table;
